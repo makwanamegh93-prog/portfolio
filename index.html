@@ -2995,7 +2995,7 @@
       max-width: 1360px;
       margin: 0 auto;
       border-top: 1px solid var(--section-border);
-      overflow: visible;
+      overflow: clip;
       scroll-margin-top: 76px;
     }
 
@@ -3038,6 +3038,21 @@
       background: radial-gradient(circle at 60% 60%, rgba(244, 114, 182, 0.14) 0%, rgba(168, 85, 247, 0.06) 45%, transparent 70%);
     }
 
+    /* ── Ambient Aura Shifts Across Story Chapters (sr-1 -> sr-2 -> sr-3) ── */
+    .story-circle-glow,
+    .story-ambient-glow-corner {
+      transition: filter 0.9s ease, opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .story-section[data-ch="0"] .story-circle-glow { filter: blur(48px) hue-rotate(0deg); opacity: 0.92; }
+    .story-section[data-ch="1"] .story-circle-glow { filter: blur(50px) hue-rotate(14deg); opacity: 0.85; }
+    .story-section[data-ch="2"] .story-circle-glow { filter: blur(52px) hue-rotate(-36deg); opacity: 0.88; }
+    .story-section[data-ch="3"] .story-circle-glow { filter: blur(50px) hue-rotate(-14deg); opacity: 0.95; }
+    .story-section[data-ch="4"] .story-circle-glow { filter: blur(48px) hue-rotate(8deg); opacity: 0.78; }
+
+    .story-section[data-ch="2"] .story-ambient-glow-corner { filter: blur(48px) hue-rotate(-40deg); }
+    .story-section[data-ch="3"] .story-ambient-glow-corner { filter: blur(46px) hue-rotate(10deg); }
+
     .story-grid {
       position: relative;
       z-index: 2;
@@ -3047,17 +3062,17 @@
       align-items: flex-start;
     }
 
-    /* ── Pinned Rotating Chronometer Hub (therishithakor.com) ── */
+    /* ── Pinned Rotating & Expanding Chronometer Hub (therishithakor.com) ── */
     .story-dial-hub {
       position: -webkit-sticky;
       position: sticky;
-      top: max(85px, calc(50vh - 240px));
-      width: 540px;
-      height: 540px;
-      margin-bottom: -540px; /* Zero vertical space footprint so grid sits directly in place */
+      top: max(60px, calc(50vh - 340px));
+      width: 680px;
+      height: 680px;
+      margin-bottom: -680px; /* Zero vertical space footprint so grid sits directly in place */
       pointer-events: none;
       z-index: 1;
-      transform: translate3d(-70px, 30px, 0);
+      transform: translate3d(-125px, 10px, 0);
       will-change: transform, opacity;
       transition: opacity 0.4s ease;
     }
@@ -3076,7 +3091,7 @@
       z-index: 2;
     }
 
-    /* Concentric Mechanical Chronometer Dial (Precision Horological Rings) */
+    /* Concentric Mechanical Chronometer Dial (Feathered edge mask for infinite expansion illusion) */
     .story-dial-wrapper {
       position: absolute;
       inset: 0;
@@ -3084,7 +3099,9 @@
       height: 100%;
       pointer-events: none;
       z-index: 1;
-      opacity: 0.72;
+      opacity: 0.78;
+      -webkit-mask-image: radial-gradient(closest-side, #000 54%, transparent);
+      mask-image: radial-gradient(closest-side, #000 54%, transparent);
       transition: opacity 0.4s ease;
     }
 
@@ -3136,22 +3153,53 @@
       margin: 0 0 32px 0;
     }
 
-    /* Giant Dynamic Year Counter */
+    /* Giant Dynamic Odometer Year Counter */
     .story-year-display {
+      display: inline-flex;
+      align-items: baseline;
       font-family: var(--font-display);
       font-size: clamp(88px, 10vw, 138px);
       font-weight: 900;
       letter-spacing: -0.05em;
-      line-height: 0.95;
+      line-height: 1;
+      height: 1em;
       color: var(--text-main);
       margin-bottom: 22px;
       user-select: none;
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+      font-variant-numeric: tabular-nums;
     }
 
-    .story-year-display.is-flipping {
-      transform: translateY(-8px) scale(0.96);
-      opacity: 0.7;
+    .story-dg {
+      display: inline-block;
+      height: 1em;
+      overflow: hidden;
+      line-height: 1;
+    }
+
+    .story-dg-col {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+      transform: translateY(calc(var(--d, 0) * -1em));
+      transition: transform 0.9s cubic-bezier(0.65, 0, 0.2, 1);
+      will-change: transform;
+    }
+
+    .story-dg:nth-child(2) .story-dg-col { transition-delay: 0.04s; }
+    .story-dg:nth-child(3) .story-dg-col { transition-delay: 0.08s; }
+    .story-dg:nth-child(4) .story-dg-col { transition-delay: 0.12s; }
+
+    .story-dg-col i {
+      font-style: normal;
+      display: block;
+      height: 1em;
+      line-height: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .story-dg-col {
+        transition: none;
+      }
     }
 
     .story-subdate {
@@ -3184,28 +3232,36 @@
       letter-spacing: 0.05em;
     }
 
+    .story-rewind-svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      will-change: transform;
+    }
+
     .story-progress-track {
       width: 140px;
-      height: 4px;
+      height: 2px;
       border-radius: 2px;
-      background: rgba(0, 0, 0, 0.09);
+      background: rgba(0, 0, 0, 0.12);
       overflow: hidden;
       position: relative;
     }
 
     [data-theme="dark"] .story-progress-track {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
     }
 
     .story-progress-fill {
       position: absolute;
-      left: 0;
-      top: 0;
+      inset: 0;
+      width: 100%;
       height: 100%;
-      width: 20%;
       border-radius: 2px;
       background: var(--text-main);
-      transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
     }
 
     /* ── Right Column: Interactive Story Milestones ── */
@@ -3232,7 +3288,7 @@
       background: rgba(255, 255, 255, 0.1);
     }
 
-    /* Animated Filled Line following scroll */
+    /* Animated Filled Line following sticky center dot */
     .story-timeline-line-fill {
       position: absolute;
       left: 7px;
@@ -3242,15 +3298,43 @@
       background: var(--text-main);
       border-radius: 1px;
       z-index: 2;
-      transition: height 0.15s ease-out;
+      will-change: height;
+    }
+
+    .story-rail-dot-track {
+      position: absolute;
+      left: 0;
+      top: 18px;
+      bottom: 24px;
+      width: 16px;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .story-sticky-dot {
+      position: -webkit-sticky;
+      position: sticky;
+      top: calc(50vh - 7px);
+      width: 14px;
+      height: 14px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: var(--text-main);
+      box-shadow: 0 0 0 3px var(--wall-bg);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .story-sticky-dot.is-present {
+      background: #10b981;
+      box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.22), 0 0 0 3px var(--wall-bg);
     }
 
     /* Individual Milestone Cards */
     .story-milestone-item {
       position: relative;
-      margin-bottom: 74px;
-      transition: opacity 0.4s ease, transform 0.4s ease;
-      opacity: 0.38;
+      margin-bottom: 112px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      opacity: 0.34;
     }
 
     .story-milestone-item:last-child {
@@ -3262,18 +3346,9 @@
       transform: translateX(4px);
     }
 
-    /* Timeline Node Dot */
+    /* Individual rail dots hidden when continuous sticky tracker is active */
     .story-milestone-dot {
-      position: absolute;
-      left: -36px;
-      top: 6px;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: var(--wall-bg);
-      border: 3px solid rgba(0, 0, 0, 0.22);
-      z-index: 5;
-      transition: background-color 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: none;
     }
 
     [data-theme="dark"] .story-milestone-dot {
@@ -3352,6 +3427,8 @@
        CONTACT SECTION & FOOTER
        ═══════════════════════════════════════════ */
     .contact-section {
+      position: relative;
+      z-index: 3;
       padding: 110px 40px 130px;
       text-align: center;
       background: var(--card-bg);
@@ -3959,7 +4036,22 @@
         opacity: 0.40 !important;
       }
 
-      .story-grid {
+      /* ── Ambient Aura Shifts Across Story Chapters (sr-1 -> sr-2 -> sr-3) ── */
+    .story-circle-glow,
+    .story-ambient-glow-corner {
+      transition: filter 0.9s ease, opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .story-section[data-ch="0"] .story-circle-glow { filter: blur(48px) hue-rotate(0deg); opacity: 0.92; }
+    .story-section[data-ch="1"] .story-circle-glow { filter: blur(50px) hue-rotate(14deg); opacity: 0.85; }
+    .story-section[data-ch="2"] .story-circle-glow { filter: blur(52px) hue-rotate(-36deg); opacity: 0.88; }
+    .story-section[data-ch="3"] .story-circle-glow { filter: blur(50px) hue-rotate(-14deg); opacity: 0.95; }
+    .story-section[data-ch="4"] .story-circle-glow { filter: blur(48px) hue-rotate(8deg); opacity: 0.78; }
+
+    .story-section[data-ch="2"] .story-ambient-glow-corner { filter: blur(48px) hue-rotate(-40deg); }
+    .story-section[data-ch="3"] .story-ambient-glow-corner { filter: blur(46px) hue-rotate(10deg); }
+
+    .story-grid {
         grid-template-columns: 1fr;
         gap: 36px;
         position: relative;
@@ -4543,90 +4635,21 @@
 
       <!-- Rotating SVG Chronometer Dial (Precision Horological Rings) -->
       <div class="story-dial-wrapper" aria-hidden="true">
-        <svg class="story-dial-svg" id="storyDialSvg" viewBox="0 0 540 540" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g stroke="currentColor" color="var(--text-main)">
-            <!-- Outer Dashed Ring -->
-            <circle cx="270" cy="270" r="255" stroke-width="1.2" stroke-dasharray="4 6" opacity="0.32"/>
-            <!-- Secondary Reference Ring -->
-            <circle cx="270" cy="270" r="230" stroke-width="0.8" opacity="0.22"/>
-            <!-- Middle Chronometer Segmented Track -->
-            <circle cx="270" cy="270" r="185" stroke-width="1.4" stroke-dasharray="14 5" opacity="0.4"/>
-            <!-- Inner Orbital Track -->
-            <circle cx="270" cy="270" r="130" stroke-width="0.8" stroke-dasharray="2 4" opacity="0.28"/>
-            <!-- Inner Core Ring -->
-            <circle cx="270" cy="270" r="75" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.45"/>
-            <circle cx="270" cy="270" r="32" stroke-width="0.8" opacity="0.3"/>
-            <circle cx="270" cy="270" r="7" fill="currentColor" opacity="0.6"/>
-
-            <!-- Clock Hand on Dial (Winding back in time) -->
-            <line x1="270" y1="270" x2="270" y2="135" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/>
-            <circle cx="270" cy="135" r="3" fill="currentColor" opacity="0.55"/>
-
-            <!-- 12 Major Hour Markers (Every 30 degrees) -->
-            <line x1="270" y1="18" x2="270" y2="42" stroke-width="2" opacity="0.75"/>
-            <line x1="270" y1="498" x2="270" y2="522" stroke-width="2" opacity="0.75"/>
-            <line x1="18" y1="270" x2="42" y2="270" stroke-width="2" opacity="0.75"/>
-            <line x1="498" y1="270" x2="522" y2="270" stroke-width="2" opacity="0.75"/>
-            <line x1="395" y1="54" x2="383" y2="75" stroke-width="1.8" opacity="0.65"/>
-            <line x1="145" y1="486" x2="157" y2="465" stroke-width="1.8" opacity="0.65"/>
-            <line x1="486" y1="145" x2="465" y2="157" stroke-width="1.8" opacity="0.65"/>
-            <line x1="54" y1="395" x2="75" y2="383" stroke-width="1.8" opacity="0.65"/>
-            <line x1="486" y1="395" x2="465" y2="383" stroke-width="1.8" opacity="0.65"/>
-            <line x1="54" y1="145" x2="75" y2="157" stroke-width="1.8" opacity="0.65"/>
-            <line x1="395" y1="486" x2="383" y2="465" stroke-width="1.8" opacity="0.65"/>
-            <line x1="145" y1="54" x2="157" y2="75" stroke-width="1.8" opacity="0.65"/>
-
-            <!-- Concentric Minute Ticks -->
-            <g stroke-width="0.9" opacity="0.35">
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(6 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(12 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(18 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(24 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(36 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(42 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(48 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(54 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(66 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(72 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(78 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(84 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(96 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(102 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(108 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(114 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(126 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(132 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(138 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(144 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(156 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(162 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(168 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(174 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(186 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(192 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(198 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(204 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(216 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(222 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(228 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(234 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(246 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(252 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(258 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(264 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(276 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(282 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(288 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(294 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(306 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(312 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(318 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(324 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(336 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(342 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(348 270 270)"/>
-              <line x1="270" y1="22" x2="270" y2="30" transform="rotate(354 270 270)"/>
-            </g>
+        <svg class="story-dial-svg" id="storyDialSvg" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="currentColor" color="var(--text-main)" opacity="0.22">
+            <!-- Outer tick marks -->
+            <circle cx="200" cy="200" r="190" fill="none" stroke-width="12" stroke-dasharray="1.5 6.5"/>
+            <!-- Fine secondary ticks -->
+            <circle cx="200" cy="200" r="170" fill="none" stroke-width="6" stroke-dasharray="1 12"/>
+            <!-- Concentric rings -->
+            <circle cx="200" cy="200" r="140" fill="none" stroke-width="0.75"/>
+            <circle cx="200" cy="200" r="100" fill="none" stroke-width="0.5" stroke-dasharray="3 3"/>
+            <circle cx="200" cy="200" r="60" fill="none" stroke-width="0.5"/>
+          </g>
+          <g id="storyDialWave" stroke="currentColor" color="var(--text-main)" opacity="0.16" style="transform-origin: 200px 200px;">
+            <circle cx="200" cy="200" r="122" fill="none" stroke-width="8" stroke-dasharray="1 9"/>
+            <circle cx="200" cy="200" r="82" fill="none" stroke-width="0.75"/>
+            <circle cx="200" cy="200" r="42" fill="none" stroke-width="0.6" stroke-dasharray="2 4"/>
           </g>
         </svg>
       </div>
@@ -4644,8 +4667,13 @@
 
           <h2 class="story-main-heading">Let's go back in time.</h2>
 
-          <!-- Giant Dynamic Year Counter -->
-          <div class="story-year-display" id="storyYear">2026</div>
+          <!-- Giant Dynamic Odometer Year Counter -->
+          <div class="story-year-display" id="storyYear" aria-label="2026">
+            <span class="story-dg" aria-hidden="true"><span class="story-dg-col" style="--d: 2;"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
+            <span class="story-dg" aria-hidden="true"><span class="story-dg-col" style="--d: 0;"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
+            <span class="story-dg" aria-hidden="true"><span class="story-dg-col" style="--d: 2;"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
+            <span class="story-dg" aria-hidden="true"><span class="story-dg-col" style="--d: 6;"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
+          </div>
 
           <!-- Active Sub-Date Indicator -->
           <div class="story-subdate" id="storySubdate">OCT 2026 — NOW</div>
@@ -4653,7 +4681,11 @@
           <!-- Milestone Progress Tracker -->
           <div class="story-progress-box">
             <div class="story-progress-counter">
-              <span aria-hidden="true">⏱️</span>
+              <svg id="storyRewindSvg" class="story-rewind-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+                <path d="M3 4v5h5"></path>
+                <path d="M12 7v5l3 2"></path>
+              </svg>
               <span id="storyCounter">01 / 05</span>
             </div>
             <div class="story-progress-track">
@@ -4665,8 +4697,11 @@
 
       <!-- ── Right Column: Interactive Story Milestones ── -->
       <div class="story-timeline-col" id="storyTimelineCol">
-        <!-- Animated Illuminated Line following scroll position -->
+        <!-- Animated Illuminated Line + Sticky Tracker Dot following scroll position -->
         <div class="story-timeline-line-fill" id="storyLineFill"></div>
+        <div class="story-rail-dot-track" aria-hidden="true">
+          <div class="story-sticky-dot is-present" id="storyStickyDot"></div>
+        </div>
 
         <!-- Milestone 01 -->
         <div class="story-milestone-item is-active" data-year="2026" data-subdate="OCT 2026 — NOW" data-index="1">
@@ -6035,6 +6070,54 @@
     let stackTicking = false;
     const SC_LERP = 0.22; // Blending factor per frame (lower = smoother, higher = snappier)
 
+    function createSpring(stiffness = 80, damping = 25, mass = 0.8) {
+      let value = 0, target = 0, velocity = 0, rafId = 0, lastT = 0;
+      let onUpdate = null;
+
+      function tick(now) {
+        if (!lastT) lastT = now;
+        const dt = Math.min((now - lastT) / 1000, 0.05);
+        lastT = now;
+
+        const force = (target - value) * stiffness;
+        const accel = (force - velocity * damping) / mass;
+        velocity += accel * dt;
+        value += velocity * dt;
+
+        if (Math.abs(target - value) < 0.0005 && Math.abs(velocity) < 0.0005) {
+          value = target;
+          velocity = 0;
+          rafId = 0;
+          lastT = 0;
+          if (onUpdate) onUpdate(value);
+          return;
+        }
+        if (onUpdate) onUpdate(value);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      return {
+        set(nextTarget, cb, immediate = false) {
+          target = nextTarget;
+          onUpdate = cb;
+          if (immediate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+            value = target;
+            velocity = 0;
+            lastT = 0;
+            if (onUpdate) onUpdate(value);
+            return;
+          }
+          if (!rafId) {
+            lastT = 0;
+            rafId = requestAnimationFrame(tick);
+          }
+        }
+      };
+    }
+
+    const wheelSpring = createSpring(100, 30);
+
     function resetStackCard(card) {
       scSmoothMap.set(card, { p: 0, c1: 0, c2: 0, entryRem: 0 });
       card.style.setProperty('--p', '0');
@@ -6051,16 +6134,19 @@
       const sy = window.scrollY;
 
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-      const scrollP = Math.max(0, Math.min(1, sy / maxScroll)).toFixed(4);
+      const scrollP = Math.max(0, Math.min(1, sy / maxScroll));
 
       if (doorsScrollTopBtn) {
         doorsScrollTopBtn.classList.toggle('is-shown', activeView === 'doors' && sy > vh * 0.35);
-        doorsScrollTopBtn.style.setProperty('--p', activeView === 'doors' ? scrollP : '0');
       }
       if (scrollTopBtn) {
         scrollTopBtn.classList.toggle('is-shown', activeView !== 'doors' && sy > vh * 0.25);
-        scrollTopBtn.style.setProperty('--p', activeView !== 'doors' ? scrollP : '0');
       }
+      wheelSpring.set(scrollP, (v) => {
+        const pStr = Math.max(0, Math.min(1, v)).toFixed(4);
+        if (doorsScrollTopBtn) doorsScrollTopBtn.style.setProperty('--p', activeView === 'doors' ? pStr : '0');
+        if (scrollTopBtn) scrollTopBtn.style.setProperty('--p', activeView !== 'doors' ? pStr : '0');
+      });
       floatingBackBtns.forEach(btn => {
         btn.classList.toggle('scrolled-shown', activeView !== 'doors' && sy > 100);
       });
@@ -7038,12 +7124,25 @@
       const progressFill = document.getElementById('storyProgressFill');
       const lineFill = document.getElementById('storyLineFill');
       const timelineCol = document.getElementById('storyTimelineCol');
+      const rewindSvg = document.getElementById('storyRewindSvg');
+      const dialWave = document.getElementById('storyDialWave');
+      const stickyDot = document.getElementById('storyStickyDot');
+      const yearCols = yearEl ? Array.from(yearEl.querySelectorAll('.story-dg-col')) : [];
       const milestones = Array.from(document.querySelectorAll('.story-milestone-item'));
 
       if (!section || !dialSvg || !milestones.length) return;
 
       let currentYear = '2026';
-      let rotDeg = 0;
+      const dialSpring = createSpring(80, 25, 0.8);
+
+      function setYearDigits(yearStr) {
+        if (!yearEl) return;
+        yearEl.setAttribute('aria-label', yearStr);
+        yearCols.forEach((col, i) => {
+          const d = yearStr[i] || '0';
+          col.style.setProperty('--d', d);
+        });
+      }
 
       function onScroll() {
         const rect = section.getBoundingClientRect();
@@ -7056,25 +7155,35 @@
         const totalDist = rect.height - vh * 0.45;
         const progress = Math.max(0, Math.min(1, -rect.top / Math.max(1, totalDist)));
 
-        // 1. Smoothly rotate mechanical chronometer dial (up to -260 degrees rotation)
-        rotDeg = progress * -260;
-        dialSvg.style.transform = `rotate(${rotDeg}deg)`;
+        // 1. Expand & rotate mechanical dial (0.82x -> 1.62x + 0 -> 360deg), inner wave (0.85x -> 1.95x), rewind icon (0 -> -720deg), and bar scaleX
+        dialSpring.set(progress, (sp) => {
+          const clamped = Math.max(0, Math.min(1, sp));
+          const dialScale = 0.82 + clamped * 0.80;
+          dialSvg.style.transform = `scale(${dialScale.toFixed(3)}) rotate(${(sp * 360).toFixed(2)}deg)`;
+          if (dialWave) {
+            const waveScale = 0.85 + clamped * 1.10;
+            dialWave.style.transform = `scale(${waveScale.toFixed(3)}) rotate(${(sp * -120).toFixed(2)}deg)`;
+          }
+          if (rewindSvg) rewindSvg.style.transform = `rotate(${(sp * -720).toFixed(2)}deg)`;
+          if (progressFill) progressFill.style.transform = `scaleX(${clamped.toFixed(4)})`;
+        });
 
-        // 2. Track milestones to find which one is closest to focal line
-        const focusY = vh * 0.42;
+        // 2. Track milestones to find which one is closest to focal dot
+        const focusY = stickyDot ? (stickyDot.getBoundingClientRect().top + 7) : (vh * 0.48);
         let activeIdx = 0;
         let closestDist = Infinity;
 
         milestones.forEach((item, idx) => {
           const itemRect = item.getBoundingClientRect();
-          const dist = Math.abs(itemRect.top - focusY);
+          const itemCenter = itemRect.top + Math.min(80, itemRect.height * 0.35);
+          const dist = Math.abs(itemCenter - focusY);
           if (dist < closestDist) {
             closestDist = dist;
             activeIdx = idx;
           }
         });
 
-        // 3. Update milestone active classes
+        // 3. Update milestone active classes & sticky dot presence halo
         milestones.forEach((item, idx) => {
           if (idx === activeIdx) {
             item.classList.add('is-active');
@@ -7082,6 +7191,10 @@
             item.classList.remove('is-active');
           }
         });
+        section.setAttribute('data-ch', String(activeIdx));
+        if (stickyDot) {
+          stickyDot.classList.toggle('is-present', activeIdx === 0);
+        }
 
         const activeItem = milestones[activeIdx];
         if (activeItem) {
@@ -7089,28 +7202,22 @@
           const newSubdate = activeItem.getAttribute('data-subdate');
           const itemNum = activeIdx + 1;
 
-          // Flip animation if year changed
-          if (newYear !== currentYear) {
+          // Vertical odometer roll when year changes
+          if (newYear && newYear !== currentYear) {
             currentYear = newYear;
-            if (yearEl) {
-              yearEl.classList.add('is-flipping');
-              setTimeout(() => {
-                yearEl.textContent = newYear;
-                yearEl.classList.remove('is-flipping');
-              }, 120);
-            }
+            setYearDigits(newYear);
           }
 
           if (subdateEl) subdateEl.textContent = newSubdate;
           if (counterEl) counterEl.textContent = `0${itemNum} / 05`;
-          if (progressFill) progressFill.style.width = `${(itemNum / milestones.length) * 100}%`;
         }
 
-        // 4. Update vertical timeline fill line height to track active milestone
-        if (lineFill && timelineCol) {
-          const firstRect = milestones[0].getBoundingClientRect();
-          const activeRect = milestones[activeIdx].getBoundingClientRect();
-          const fillH = Math.max(0, activeRect.top - firstRect.top + 10);
+        // 4. Fill vertical rail line smoothly down to the sticky tracking dot
+        if (lineFill && timelineCol && stickyDot) {
+          const dotTop = stickyDot.getBoundingClientRect().top;
+          const colTop = timelineCol.getBoundingClientRect().top;
+          const maxH = Math.max(0, timelineCol.offsetHeight - 42);
+          const fillH = Math.max(0, Math.min(maxH, dotTop - colTop - 12));
           lineFill.style.height = `${fillH}px`;
         }
       }
