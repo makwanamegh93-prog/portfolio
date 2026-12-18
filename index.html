@@ -1529,12 +1529,14 @@
       white-space: nowrap;
       cursor: pointer;
       opacity: 0;
+      pointer-events: none;
       transition: opacity 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.2s, transform 0.3s ease, background 0.2s ease;
     }
 
     .door-unit.is-open .click-to-enter-pill,
     .door-unit:hover .click-to-enter-pill {
       opacity: 1;
+      pointer-events: auto;
     }
 
     .click-to-enter-pill:hover {
@@ -1737,21 +1739,14 @@
       transform: translate3d(-24px, -50%, 0);
     }
 
-    /* When door is NOT open/hovered, info card exits immediately (no stagger delay) */
-    .door-unit:not(.is-open):not(:hover) .door-info-card {
+    /* When door is NOT open, info card exits immediately (no stagger delay) */
+    .door-unit:not(.is-open) .door-info-card {
       transition: opacity 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0s, transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0s;
     }
 
-    /* DISPLAY ON OPEN (OR HOVER) */
+    /* DISPLAY ONLY ON CLICK OPEN (.is-open) */
     .door-unit.is-open .door-info-card.info-right,
-    .door-unit:hover .door-info-card.info-right {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translate3d(0, -50%, 0);
-    }
-
-    .door-unit.is-open .door-info-card.info-left,
-    .door-unit:hover .door-info-card.info-left {
+    .door-unit.is-open .door-info-card.info-left {
       opacity: 1;
       pointer-events: auto;
       transform: translate3d(0, -50%, 0);
@@ -4399,9 +4394,9 @@
                 </div>
               </div>
 
-              <!-- Click to enter pill at bottom of door leaf (Matches user screenshot) -->
-              <button type="button" class="click-to-enter-pill" onclick="event.stopPropagation(); enterDoor(0)">
-                <span>Click to enter</span>
+              <!-- Click to open / enter pill -->
+              <button type="button" class="click-to-enter-pill" onclick="event.stopPropagation(); onDoorClick(0)">
+                <span>Click to open</span>
               </button>
             </div>
           </div>
@@ -4471,9 +4466,9 @@
                 </div>
               </div>
 
-              <!-- Click to enter pill at bottom of door leaf (Matches user screenshot) -->
-              <button type="button" class="click-to-enter-pill" onclick="event.stopPropagation(); enterDoor(1)">
-                <span>Click to enter</span>
+              <!-- Click to open / enter pill -->
+              <button type="button" class="click-to-enter-pill" onclick="event.stopPropagation(); onDoorClick(1)">
+                <span>Click to open</span>
               </button>
             </div>
           </div>
@@ -4543,9 +4538,9 @@
                 </div>
               </div>
 
-              <!-- Click to enter pill at bottom of door leaf (Matches user screenshot) -->
-              <button type="button" class="click-to-enter-pill" onclick="event.stopPropagation(); enterDoor(2)">
-                <span>Click to enter</span>
+              <!-- Click to open / enter pill -->
+              <button type="button" class="click-to-enter-pill" onclick="event.stopPropagation(); onDoorClick(2)">
+                <span>Click to open</span>
               </button>
             </div>
           </div>
@@ -5447,7 +5442,7 @@
         if (isOpen && !isGhost) {
           doorLerpStates[i].target = 1;
         } else if (doorLerpStates[i].hovered && !isGhost && currentOpenIndex === -1) {
-          doorLerpStates[i].target = 0.42;
+          doorLerpStates[i].target = 0.24;
         } else {
           doorLerpStates[i].target = 0;
         }
@@ -5476,6 +5471,8 @@
         if (door) {
           door.classList.remove('is-open');
           door.setAttribute('aria-expanded', 'false');
+          const pillSpan = door.querySelector('.click-to-enter-pill span');
+          if (pillSpan) pillSpan.textContent = 'Click to open';
         }
         doorLerpStates[i].hovered = false;
       });
@@ -5525,14 +5522,17 @@
       // Immediate state switch with continuous 0.15 lerp sweep (no 200ms blackout gap)
       doorUnits.forEach((door, idx) => {
         if (!door) return;
+        const pillSpan = door.querySelector('.click-to-enter-pill span');
         if (idx === index) {
           door.classList.add('is-open');
           door.classList.remove('is-ghost');
           door.setAttribute('aria-expanded', 'true');
+          if (pillSpan) pillSpan.textContent = 'Click to enter';
         } else {
           door.classList.remove('is-open');
           door.classList.add('is-ghost');
           door.setAttribute('aria-expanded', 'false');
+          if (pillSpan) pillSpan.textContent = 'Click to open';
         }
       });
       syncDoorLerpTargets(false);
@@ -5547,40 +5547,22 @@
     }
 
     // ══════ HOVER & CLICK EVENT LISTENERS ══════
+    // Hover gently nudges the door and prompts "Click to open"; 1st click opens details, 2nd click enters
     const supportsHover = () => window.matchMedia('(hover: hover)').matches;
 
     doorUnits.forEach((door, index) => {
       if (!door) return;
       door.addEventListener('mouseenter', () => {
         if (!supportsHover() || document.documentElement.getAttribute('data-active-view') !== 'doors' || isDoorTransitioning) return;
-        if (hoverCloseTimer) { clearTimeout(hoverCloseTimer); hoverCloseTimer = null; }
-        if (homeResetTimer) { clearTimeout(homeResetTimer); homeResetTimer = null; }
         doorLerpStates[index].hovered = true;
-        openDoor(index);
+        if (currentOpenIndex === -1) {
+          syncDoorLerpTargets(false);
+        }
       });
       door.addEventListener('mouseleave', () => {
         if (!supportsHover() || isDoorTransitioning) return;
         doorLerpStates[index].hovered = false;
         syncDoorLerpTargets(false);
-        if (!isLockedByClick) {
-          if (hoverCloseTimer) clearTimeout(hoverCloseTimer);
-          hoverCloseTimer = setTimeout(() => {
-            hoverCloseTimer = null;
-            if (!doorLerpStates.some(s => s.hovered) && !isLockedByClick && !isDoorTransitioning) {
-              goHome();
-            }
-          }, 450);
-        }
-      });
-    });
-
-    navLinks.forEach((link, index) => {
-      if (!link) return;
-      link.addEventListener('mouseenter', () => {
-        if (!supportsHover() || document.documentElement.getAttribute('data-active-view') !== 'doors' || isDoorTransitioning) return;
-        if (hoverCloseTimer) { clearTimeout(hoverCloseTimer); hoverCloseTimer = null; }
-        if (homeResetTimer) { clearTimeout(homeResetTimer); homeResetTimer = null; }
-        openDoor(index);
       });
     });
 
@@ -5690,11 +5672,32 @@
       });
     }
 
+    // ══════ BROWSER HISTORY INTEGRATION (BACK BUTTON EXITS DOOR, NOT SITE) ══════
+    let pendingReturnTarget = null;
+    try {
+      if (!history.state || !history.state.view) {
+        history.replaceState({ view: 'doors' }, '', window.location.pathname + window.location.search + window.location.hash);
+      }
+    } catch (_) {}
+
+    window.addEventListener('popstate', (e) => {
+      const currentActiveView = document.documentElement.getAttribute('data-active-view') || 'doors';
+      const targetState = e.state;
+      if (currentActiveView !== 'doors' && (!targetState || !targetState.view || targetState.view === 'doors')) {
+        const sel = pendingReturnTarget;
+        pendingReturnTarget = null;
+        returnToDoors(sel, { fromPopState: true });
+      } else if (currentActiveView === 'doors' && targetState && targetState.view && targetState.view !== 'doors' && typeof targetState.doorIndex === 'number') {
+        enterDoor(targetState.doorIndex, { fromPopState: true });
+      }
+    });
+
     // ══════ BUTTERY-SMOOTH CONTINUOUS CAMERA DOOR TRANSITION ══════
-    function enterDoor(index) {
+    function enterDoor(index, opts = {}) {
       if (index < 0 || index >= doorUnits.length || isDoorTransitioning) return;
 
       const viewMap = ['webdev', 'microbiology', 'datascience'];
+      const hashMap = ['#web-development', '#video-editor', '#data-science'];
       const navMap = ['nav-web', 'nav-bio', 'nav-data'];
       const targetView = viewMap[index];
       const targetNav = navMap[index];
@@ -5706,6 +5709,16 @@
         window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
         updateActiveNav(targetNav);
         return;
+      }
+
+      if (!opts.fromPopState) {
+        try {
+          if (currentView === 'doors') {
+            history.pushState({ view: targetView, doorIndex: index }, '', hashMap[index]);
+          } else {
+            history.replaceState({ view: targetView, doorIndex: index }, '', hashMap[index]);
+          }
+        } catch (_) {}
       }
 
       if (hoverCloseTimer) { clearTimeout(hoverCloseTimer); hoverCloseTimer = null; }
@@ -5910,7 +5923,7 @@
     }
 
     // ── Phase 6: Seamless Reverse Transition (Return to Doors) ──
-    function returnToDoors(targetSelector) {
+    function returnToDoors(targetSelector, opts = {}) {
       if (isDoorTransitioning) return;
 
       const currentActiveView = document.documentElement.getAttribute('data-active-view') || 'doors';
@@ -5929,6 +5942,14 @@
           scrollToSection(targetSelector);
         }
         return;
+      }
+
+      if (!opts.fromPopState && history.state && history.state.view && history.state.view !== 'doors') {
+        pendingReturnTarget = targetSelector || null;
+        try {
+          history.back();
+          return;
+        } catch (_) {}
       }
 
       isDoorTransitioning = true;
